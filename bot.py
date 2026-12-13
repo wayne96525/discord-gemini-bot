@@ -16,7 +16,6 @@ client = discord.Client(intents=intents)
 
 SYSTEM_PROMPT = "請一律使用台灣常用的繁體中文回覆所有問題，語氣自然親切，除非使用者明確要求翻譯成其他語言，否則不要使用英文或簡體中文。"
 
-# 給 Render 檢查用的極簡網頁伺服器（防止免費方案 15 分鐘休眠）
 async def handle_ping(request):
     return web.Response(text="Bot is alive!")
 
@@ -28,6 +27,7 @@ async def start_web_server():
     port = int(os.environ.get("PORT", 8080))
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
+    print(f"🌐 Web server started on port {port}")
 
 @client.event
 async def on_ready():
@@ -71,8 +71,8 @@ async def on_message(message):
             await message.reply(f"❌ 伺服器目前有點塞車，請稍後再試一次！（{last_error}）")
 
 async def main():
+    await start_web_server()
     async with client:
-        await start_web_server()
         await client.start(DISCORD_TOKEN)
 
 if __name__ == "__main__":
