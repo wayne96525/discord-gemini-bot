@@ -5,8 +5,8 @@ from aiohttp import web
 from google import genai
 from google.genai import types
 
-DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+DISCORD_TOKEN = (os.getenv("DISCORD_TOKEN") or "").strip()
+GEMINI_API_KEY = (os.getenv("GEMINI_API_KEY") or "").strip()
 
 gemini_client = genai.Client(api_key=GEMINI_API_KEY)
 
