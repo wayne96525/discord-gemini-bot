@@ -39,6 +39,25 @@ async def ask_gemini(prompt: str) -> str:
             break
     return f"❌ 伺服器目前有點塞車，請稍後再試一次！（{last_error}）"
 
+# 1. 訊息右鍵「應用程式」選單指令（對訊息按右鍵 -> 應用程式 -> 叫屁眼解釋這則訊息）
+@tree.context_menu(name="叫屁眼解釋這則訊息")
+@app_commands.allowed_installs(guilds=True, users=True)
+@app_commands.allowed_contexts(guilds=True, dms=True, private_channels=True)
+async def context_explain(interaction: discord.Interaction, message: discord.Message):
+    if not message.content:
+        await interaction.response.send_message("這則訊息沒有文字內容喔！", ephemeral=True)
+        return
+    await interaction.response.defer()
+    prompt = f"請幫我白話解釋、翻譯或回覆以下這段 Discord 訊息內容：\n\n「{message.content}」"
+    reply_text = await ask_gemini(prompt)
+    if len(reply_text) <= 1900:
+        await interaction.followup.send(reply_text)
+    else:
+        await interaction.followup.send(reply_text[:1900])
+        for i in range(1900, len(reply_text), 1900):
+            await interaction.followup.send(reply_text[i:i+1900])
+
+# 2. 斜線指令（輸入 /問 直接發問）
 @tree.command(name="問", description="直接向屁眼發問（支援任何伺服器與私訊）")
 @app_commands.describe(內容="你想問的問題或指令")
 @app_commands.allowed_installs(guilds=True, users=True)
@@ -69,7 +88,7 @@ async def start_web_server():
 @client.event
 async def on_ready():
     await tree.sync()
-    print(f"✅ 應用程式與斜線指令已成功上線：{client.user}")
+    print(f"✅ 應用程式與右鍵選單指令已成功上線：{client.user}")
 
 @client.event
 async def on_message(message):
